@@ -1,6 +1,7 @@
 import request from 'supertest'
 import { describe, it } from 'vitest'
 import app from '../../src/app.js'
+import { readFileSync } from 'node:fs'
 
 describe('API Express', () => {
   it('renvoie le message d’accueil', async () => {
@@ -14,4 +15,15 @@ describe('API Express', () => {
       .get('/health')
       .expect(200, { status: 'ok' })
   })
+
+  it('renvoie la version déclarée dans package.json', async () => {
+  const packageFile = new URL('../../package.json', import.meta.url)
+  const { version } = JSON.parse(readFileSync(packageFile, 'utf8')) as {
+    version: string
+  }
+
+  await request(app)
+    .get('/version')
+    .expect(200, { version })
+})
 })
