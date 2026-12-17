@@ -42,5 +42,6 @@
     "skipLibCheck": true,
 
     "noEmitOnError": true,
-  }
+  },
+  "include": ["src"]
 }
