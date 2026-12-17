@@ -1,0 +1,6 @@
+/docs
+.env
+/node_modules/
+/dist/
+/coverage/
+.DS_Store
