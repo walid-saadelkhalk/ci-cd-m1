@@ -1,0 +1,47 @@
+{
+  "name": "ci-cd-m1",
+  "version": "0.1.0",
+  "description": "",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "node --import tsx --watch src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/walid-saadelkhalk/ci-cd-m1.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/walid-saadelkhalk/ci-cd-m1/issues"
+  },
+  "homepage": "https://github.com/walid-saadelkhalk/ci-cd-m1#readme",
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "express": "5.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.5",
+    "@types/supertest": "6.0.3",
+    "@vitest/coverage-v8": "4.1.12",
+    "eslint": "10.17.0",
+    "supertest": "7.3.2",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "4.1.12"
+  }
+}
