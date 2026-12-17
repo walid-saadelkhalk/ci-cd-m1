@@ -1,0 +1,23 @@
+name: check-source
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  check-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier la branche source
+        env:
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$HEAD" != "dev" ] || [ "$HEAD_REPO" != "$REPO" ]; then
+            echo "::error::Une PR vers main doit venir de la branche dev de ce dépôt (reçu : $HEAD)."
+            exit 1
+          fi
