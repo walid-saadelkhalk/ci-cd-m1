@@ -21,7 +21,7 @@ it('utilise le port 3000 par défaut', async () => {
 
   await import('../../src/server.ts')
 
-  expect(listen).toHaveBeenCalledWith(3000, '127.0.0.1', expect.any(Function))
+  expect(listen).toHaveBeenCalledWith(3000, '0.0.0.0', expect.any(Function))
 })
 
 it('démarre le serveur sur le port configuré', async () => {
@@ -29,5 +29,5 @@ it('démarre le serveur sur le port configuré', async () => {
 
   await import('../../src/server.ts')
 
-  expect(listen).toHaveBeenCalledWith(4321, '127.0.0.1', expect.any(Function))
+  expect(listen).toHaveBeenCalledWith(4321, '0.0.0.0', expect.any(Function))
 })

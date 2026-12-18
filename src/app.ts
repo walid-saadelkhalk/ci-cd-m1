@@ -15,7 +15,7 @@ app.get('/health', (_request, response) => {
 })
 
 app.get('/version', (_request, response) => {
-  response.json({ version })
+  response.json({ version, environment: process.env.APP_ENV ?? 'development' })
 })
 
 export default app
