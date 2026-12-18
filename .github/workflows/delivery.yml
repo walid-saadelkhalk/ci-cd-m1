@@ -82,3 +82,59 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             APP_ENV=${{ github.ref_type == 'tag' && 'production' || 'development' }}
+
+  notify:
+    needs: [tests, check-tag, publish]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - name: Envoyer la notification Google Chat
+        env:
+          WEBHOOK_URL: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}
+          GH_TOKEN: ${{ github.token }}
+          API_URL: ${{ github.api_url }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+          SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          RESULT_TESTS: ${{ needs.tests.result }}
+          RESULT_TAG: ${{ needs.check-tag.result }}
+          RESULT_PUBLISH: ${{ needs.publish.result }}
+        run: |
+          : "${WEBHOOK_URL:?Le secret GOOGLE_CHAT_WEBHOOK_URL est absent}"
+
+          if [ "$RESULT_TESTS" = success ] && [ "$RESULT_PUBLISH" = success ] \
+             && { [ "$RESULT_TAG" = success ] || [ "$RESULT_TAG" = skipped ]; }; then
+            STATUS="Succès"
+            FAILED=false
+          else
+            STATUS="Échec"
+            FAILED=true
+          fi
+
+          if [ "$REF_TYPE" = tag ]; then
+            TARGET="PROD (tag $REF_NAME)"
+          else
+            TARGET="DEV (branche $REF_NAME)"
+          fi
+
+          SUBJECT="${COMMIT_MESSAGE%%$'\n'*}"
+          TEXT="*${STATUS} : pipeline delivery*"$'\n'"Environnement : ${TARGET}"$'\n'"Commit : <${COMMIT_URL}|${SHA:0:7}> ${SUBJECT}"$'\n'"Auteur : ${ACTOR}"
+
+          if [ "$FAILED" = true ]; then
+            JOBS_JSON=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$API_URL/repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100")
+            REASON=$(echo "$JOBS_JSON" | jq -r '[.jobs[] | select(.conclusion == "failure") | .name + " (étape : " + ([.steps[] | select(.conclusion == "failure")][0].name // "inconnue") + ")"] | join(", ")')
+            TEXT+=$'\n'"Raison : ${REASON:-non déterminée, voir les logs}"
+          fi
+          TEXT+=$'\n'"Logs : <${RUN_URL}|ouvrir l'exécution>"
+
+          jq -n --arg text "$TEXT" '{text: $text}' \
+            | curl -sS --fail-with-body -o /dev/null -X POST \
+                -H 'Content-Type: application/json' -d @- "$WEBHOOK_URL"
